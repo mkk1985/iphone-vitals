@@ -1,8 +1,8 @@
 # Vitals for iPhone
 
 [![iOS build and Swift tests](https://github.com/mkk1985/iphone-vitals/actions/workflows/ios.yml/badge.svg)](https://github.com/mkk1985/iphone-vitals/actions/workflows/ios.yml)
-![iOS 17 or later](https://img.shields.io/badge/iOS-17%2B-147d75)
-[![MIT License](https://img.shields.io/badge/license-MIT-405a79)](LICENSE)
+![iOS 17 or later](https://img.shields.io/badge/iOS-17%2B-75394E)
+[![MIT License](https://img.shields.io/badge/license-MIT-2B2333)](LICENSE)
 
 Check your iPhone’s charge, storage, thermal state and memory on a single screen. Vitals refreshes every ten seconds while active. Tap **Refresh** for an immediate reading or **ⓘ** to learn what each value means.
 
@@ -14,7 +14,7 @@ Check your iPhone’s charge, storage, thermal state and memory on a single scre
 | :---: | :---: |
 | <img src="docs/screenshots/dashboard.png" width="315" alt="Vitals dashboard with sample charge, available storage, thermal state and memory"> | <img src="docs/screenshots/guide.png" width="315" alt="Reading guide explaining the battery, storage, heat and memory labels"> |
 
-Captured in iOS Simulator with sample metrics. On a physical phone, the dashboard reads the device directly.
+Coromandel Ink in dark mode, captured in iOS Simulator with sample metrics. Vitals follows your iPhone’s light or dark appearance. On a physical phone, the dashboard reads the device directly.
 
 ## Reading the dashboard
 
