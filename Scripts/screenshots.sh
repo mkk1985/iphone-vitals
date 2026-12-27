@@ -9,7 +9,8 @@ phones = [(tuple(map(int, runtime.split("iOS-")[-1].split("-"))), d["name"], d["
           for runtime, group in devices.items() if ".iOS-" in runtime
           for d in group if d["name"].startswith("iPhone ") and "Pro Max" in d["name"]]
 if not phones: sys.exit("Install an iOS simulator runtime with an iPhone Pro Max device")
-print(max(phones)[2])')
+# Prefer iOS 18 on Intel if available. Otherwise use the newest installed runtime.
+print(max([p for p in phones if p[0][0] == 18] or phones)[2])')
 # Use a disposable clone so captures never change an existing simulator.
 id=$(xcrun simctl clone "$device" "Vitals-Capture-$$")
 trap 'xcrun simctl shutdown "$id" || true; xcrun simctl delete "$id"' EXIT
@@ -19,7 +20,7 @@ mkdir -p docs/screenshots
 for screen in dashboard guide; do
   result=$(xcrun simctl launch --terminate-running-process "$id" "$bundle" --vitals-preview "$screen")
   pid=${result##*: }
-  sleep 7
+  sleep 12
   kill -0 "$pid"
   xcrun simctl io "$id" screenshot "docs/screenshots/$screen.png"
 done

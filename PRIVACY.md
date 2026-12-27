@@ -1,7 +1,21 @@
-# Privacy
+# Privacy in Vitals
 
-Vitals reads device status locally when the dashboard is active. It holds the current snapshot in memory, keeps no history and includes no analytics, ads, accounts or network client. It does not request Apple Health access.
+The iPhone app works offline. It has no account system, advertising, tracking, analytics SDK or network client. It does not request HealthKit access.
 
-The [privacy manifest](PrivacyInfo.xcprivacy) declares disk space access for local display (85F4.1). Storage values stay on the device. The app requires no cloud service.
+| Input | Purpose | Lifetime |
+| --- | --- | --- |
+| Battery level, charging state and Low Power Mode | Draw the charge ring and status labels | Current in-memory snapshot |
+| Volume capacity and available bytes | Display used and free space on this device | Current in-memory snapshot |
+| Thermal state | Show the system’s heat category | Current in-memory snapshot |
+| Physical RAM and process memory allowance | Explain device memory and current app headroom | Current in-memory snapshot |
+| iOS version and local time | Identify the system version and last refresh | Current in-memory snapshot |
 
-If you report an issue, omit device identifiers, account details and any readings you prefer to keep private.
+The dashboard refreshes while active. When the scene becomes inactive, polling stops and battery monitoring is disabled. The last snapshot can remain in memory until replaced or the process exits. Vitals writes no reading history, sends no telemetry and syncs nothing to a server or a watch.
+
+The [Apple privacy manifest](PrivacyInfo.xcprivacy) declares disk-space access under reason 85F4.1 for local display. The app does not send volume values or derived storage figures off the device.
+
+## Screenshots and reports
+
+The simulator capture mode uses fixed sample metrics. It is excluded from physical iPhone builds. The public CI workflow uploads simulator images as build artifacts. This is separate from the installed app. A screenshot you take on your own phone can contain real device readings. Review it before sharing, especially in public GitHub issues.
+
+The [roadmap](ROADMAP.md) describes potential changes to storage and sharing. Those features are currently inactive. Report privacy concerns through the repository without including identifiers or real readings.

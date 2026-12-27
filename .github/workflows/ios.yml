@@ -1,5 +1,10 @@
 name: iOS
-on: [push, pull_request, workflow_dispatch]
+on:
+  push:
+    paths-ignore: ['**/*.md', 'docs/screenshots/**']
+  pull_request:
+    paths-ignore: ['**/*.md', 'docs/screenshots/**']
+  workflow_dispatch:
 permissions:
   contents: read
 
@@ -27,11 +32,12 @@ jobs:
           persist-credentials: false
       - name: Check privacy manifest
         run: plutil -lint PrivacyInfo.xcprivacy
-      - name: Build unsigned simulator app
+      - name: Build iPhone simulator app
         run: |
           xcodebuild -project Vitals.xcodeproj -target Vitals \
             -configuration Debug -sdk iphonesimulator CONFIGURATION_BUILD_DIR="$RUNNER_TEMP/app" build
       - name: Capture iPhone simulator screenshots
+        timeout-minutes: 15
         run: bash Scripts/screenshots.sh "$RUNNER_TEMP/app/Vitals.app"
       - uses: actions/upload-artifact@v4
         with:
