@@ -26,6 +26,12 @@ struct Reading {
               args.indices.contains(index + 1) else { return nil }
         return args[index + 1]
     }
+    static func markVisible(_ screen: String) {
+        guard preview == screen else { return }
+        let marker = URL(fileURLWithPath: NSHomeDirectory())
+            .appendingPathComponent("tmp/vitals-\(screen).ready")
+        try? Data(screen.utf8).write(to: marker, options: .atomic)
+    }
     #endif
 
     @MainActor static func capture() -> Reading {
@@ -100,6 +106,7 @@ struct Dashboard: View {
                 #if targetEnvironment(simulator)
                 if Reading.preview != nil {
                     Label("Sample readings", systemImage: "photo").font(.caption).foregroundStyle(aqua)
+                        .onAppear { Reading.markVisible("dashboard") }
                 }
                 #endif
                 battery
@@ -123,7 +130,12 @@ struct Dashboard: View {
         .frame(maxWidth: .infinity)
         .background(LinearGradient(colors: [Color(red: 0.05, green: 0.14, blue: 0.18), Color(white: 0.035)], startPoint: .topLeading, endPoint: .bottom).ignoresSafeArea())
         .preferredColorScheme(.dark).tint(aqua)
-        .sheet(isPresented: $details) { guide }
+        .sheet(isPresented: $details) {
+            guide
+                #if targetEnvironment(simulator)
+                .onAppear { Reading.markVisible("guide") }
+                #endif
+        }
         .task(id: phase) { @MainActor in
             guard phase == .active else { return }
             #if targetEnvironment(simulator)

@@ -16,11 +16,24 @@ id=$(xcrun simctl clone "$device" "Vitals-Capture-$$")
 trap 'xcrun simctl shutdown "$id" || true; xcrun simctl delete "$id"' EXIT
 xcrun simctl bootstatus "$id" -b
 xcrun simctl install "$id" "$app"
+container=$(xcrun simctl get_app_container "$id" "$bundle" data)
 mkdir -p docs/screenshots
 for screen in dashboard guide; do
+  marker="$container/tmp/vitals-$screen.ready"
+  rm -f "$marker"
   result=$(xcrun simctl launch --terminate-running-process "$id" "$bundle" --vitals-preview "$screen")
   pid=${result##*: }
-  sleep 12
+  for attempt in {1..90}; do
+    if [[ -s "$marker" ]]; then break; fi
+    kill -0 "$pid"
+    sleep 1
+  done
+  if [[ ! -s "$marker" ]]; then
+    echo "Timed out waiting for the $screen view" >&2
+    exit 1
+  fi
+  # Let the SwiftUI transition finish after onAppear.
+  sleep 5
   kill -0 "$pid"
   xcrun simctl io "$id" screenshot "docs/screenshots/$screen.png"
 done
