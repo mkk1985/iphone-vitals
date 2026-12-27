@@ -109,6 +109,20 @@ struct Dashboard: View {
     }
 
     var body: some View {
+        #if targetEnvironment(simulator)
+        if Reading.preview == "guide" {
+            guide
+                .preferredColorScheme(.dark)
+                .onAppear { Reading.markVisible("guide") }
+        } else {
+            dashboard
+        }
+        #else
+        dashboard
+        #endif
+    }
+
+    private var dashboard: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 HStack {
@@ -118,7 +132,7 @@ struct Dashboard: View {
                     }
                     Spacer()
                     Button { details = true } label: {
-                        Image(systemName: "info.circle").font(.title2).frame(width: 44, height: 44)
+                        Image(systemName: "info.circle").foregroundStyle(Ink.accent).font(.title2).frame(width: 44, height: 44)
                     }.accessibilityLabel("About these readings")
                 }
                 #if targetEnvironment(simulator)
@@ -140,7 +154,7 @@ struct Dashboard: View {
                         .foregroundStyle(Ink.muted).monospacedDigit()
                     Spacer()
                     Button { data = .capture() } label: {
-                        Label("Refresh", systemImage: "arrow.clockwise").frame(minHeight: 44)
+                        Label("Refresh", systemImage: "arrow.clockwise").foregroundStyle(Ink.accent).frame(minHeight: 44)
                     }
                 }.font(.footnote)
             }.padding(18).frame(maxWidth: 650)
@@ -152,19 +166,12 @@ struct Dashboard: View {
         #if targetEnvironment(simulator)
         .preferredColorScheme(Reading.preview == nil ? nil : .dark)
         #endif
-        .sheet(isPresented: $details) {
-            guide
-                #if targetEnvironment(simulator)
-                .preferredColorScheme(Reading.preview == nil ? nil : .dark)
-                .onAppear { Reading.markVisible("guide") }
-                #endif
-        }
+        .sheet(isPresented: $details) { guide }
         .task(id: phase) { @MainActor in
             guard phase == .active else { return }
             #if targetEnvironment(simulator)
             if Reading.preview != nil {
                 data = .capture()
-                details = Reading.preview == "guide"
                 return
             }
             #endif
