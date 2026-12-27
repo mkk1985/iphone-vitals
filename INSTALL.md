@@ -44,3 +44,15 @@ No external dependencies, network requests, analytics or saved samples. Disk spa
 | iPhone unavailable | Unlock and trust the phone. Verify that Xcode supports its iOS version. |
 | App stops opening after signing expires | Reconnect the phone and run it from Xcode again. |
 | Simulator screenshots fail | Confirm an iPhone Pro Max simulator is installed and shut down before cloning it. |
+
+## Reproduce the screenshots
+
+From the repository root, use a simulator build. The script creates a temporary clone, runs the sample dashboard and guide, checks that each view appeared, then deletes the clone. It replaces the two PNGs in `docs/screenshots`, so save any local changes to them first.
+
+```bash
+xcodebuild -project Vitals.xcodeproj -target Vitals -configuration Debug \
+  -sdk iphonesimulator CONFIGURATION_BUILD_DIR="$PWD/build/simulator" build
+bash Scripts/screenshots.sh "$PWD/build/simulator/Vitals.app"
+```
+
+Check that the first screenshot shows **Sample readings** and the second shows **Readings**. The full-resolution originals are also available in the Actions artifact for 14 days after a successful capture.

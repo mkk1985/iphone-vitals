@@ -16,6 +16,6 @@ The [Apple privacy manifest](PrivacyInfo.xcprivacy) declares disk-space access u
 
 ## Screenshots and reports
 
-The simulator capture mode uses fixed sample metrics. It is excluded from physical iPhone builds. The public CI workflow uploads simulator images as build artifacts. This is separate from the installed app. A screenshot you take on your own phone can contain real device readings. Review it before sharing, especially in public GitHub issues.
+The simulator capture mode uses fixed sample metrics. It writes temporary screen names to the simulator’s app container to confirm that each view opened. It is excluded from physical iPhone builds. The public CI workflow uploads simulator images as build artifacts. This is separate from the installed app. A screenshot you take on your own phone can contain real device readings. Review it before sharing, especially in public GitHub issues.
 
 The [roadmap](ROADMAP.md) describes potential changes to storage and sharing. Those features are currently inactive. Report privacy concerns through the repository without including identifiers or real readings.
