@@ -2,16 +2,29 @@ name: iOS
 on: [push, pull_request, workflow_dispatch]
 permissions:
   contents: read
+
 jobs:
-  verify:
+  core-tests:
+    name: Swift unit tests (Linux)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Show Swift version
+        run: swift --version
+      - name: Test shared metrics
+        run: swift test --package-path Core
+
+  simulator:
+    name: iOS simulator build (macOS)
     runs-on: macos-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - name: Test shared metrics
-        run: swift test --package-path Core
       - name: Check privacy manifest
         run: plutil -lint PrivacyInfo.xcprivacy
       - name: Build unsigned simulator app
