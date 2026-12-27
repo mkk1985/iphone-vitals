@@ -19,7 +19,23 @@ struct Reading {
     var available: Int = 0
     var version = ""
 
+    #if targetEnvironment(simulator)
+    static var preview: String? {
+        let args = ProcessInfo.processInfo.arguments
+        guard let index = args.firstIndex(of: "--vitals-preview"),
+              args.indices.contains(index + 1) else { return nil }
+        return args[index + 1]
+    }
+    #endif
+
     @MainActor static func capture() -> Reading {
+        #if targetEnvironment(simulator)
+        if preview != nil {
+            return Reading(charge: 0.82, power: "On battery", saving: false,
+                           disk: (96_400_000_000, 256_000_000_000), heat: .nominal,
+                           ram: 8_589_934_592, available: 2_400_000_000, version: UIDevice.current.systemVersion)
+        }
+        #endif
         let phone = UIDevice.current
         let system = ProcessInfo.processInfo
         var result = Reading()
@@ -81,6 +97,11 @@ struct Dashboard: View {
                         Image(systemName: "info.circle").font(.title2).frame(width: 44, height: 44)
                     }.accessibilityLabel("About these readings")
                 }
+                #if targetEnvironment(simulator)
+                if Reading.preview != nil {
+                    Label("Sample readings", systemImage: "photo").font(.caption).foregroundStyle(aqua)
+                }
+                #endif
                 battery
                 storage
                 let layout = size.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 12)) :
@@ -105,6 +126,13 @@ struct Dashboard: View {
         .sheet(isPresented: $details) { guide }
         .task(id: phase) { @MainActor in
             guard phase == .active else { return }
+            #if targetEnvironment(simulator)
+            if Reading.preview != nil {
+                data = .capture()
+                details = Reading.preview == "guide"
+                return
+            }
+            #endif
             UIDevice.current.isBatteryMonitoringEnabled = true
             while !Task.isCancelled {
                 data = .capture()

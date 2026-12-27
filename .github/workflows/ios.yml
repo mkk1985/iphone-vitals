@@ -19,8 +19,8 @@ jobs:
 
   simulator:
     name: iOS simulator build (macOS)
-    runs-on: macos-latest
-    timeout-minutes: 15
+    runs-on: macos-15-intel
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v6
         with:
@@ -30,4 +30,12 @@ jobs:
       - name: Build unsigned simulator app
         run: |
           xcodebuild -project Vitals.xcodeproj -target Vitals \
-            -configuration Debug -sdk iphonesimulator CODE_SIGNING_ALLOWED=NO build
+            -configuration Debug -sdk iphonesimulator CONFIGURATION_BUILD_DIR="$RUNNER_TEMP/app" build
+      - name: Capture iPhone simulator screenshots
+        run: bash Scripts/screenshots.sh "$RUNNER_TEMP/app/Vitals.app"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: iphone-screenshots
+          path: docs/screenshots/*.png
+          if-no-files-found: error
+          retention-days: 14
